@@ -6,7 +6,7 @@ on:
 jobs:
   get_current_info:
     name: Get current info
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     outputs:
       alpha_pkg_name: ${{ steps.current.outputs.alpha_pkg_name }}
       alpha_pkg_source_version: ${{ steps.current.outputs.alpha_pkg_source_version }}
@@ -32,7 +32,7 @@ jobs:
   get_latest_alpha_info:
     needs: get_current_info
     name: Get latest alpha info
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     outputs:
       pkg_version: ${{ steps.latest.outputs.pkg_version }}
       pkg_source_version: ${{ steps.latest.outputs.pkg_source_version }}
@@ -77,7 +77,7 @@ jobs:
       - get_latest_alpha_info
     if: ${{ needs.get_current_info.outputs.alpha_pkg_source_version != needs.get_latest_alpha_info.outputs.pkg_source_version }}
     name: Update alpha
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -107,7 +107,7 @@ jobs:
   get_latest_meta_info:
     needs: get_current_info
     name: Get latest meta info
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     outputs:
       pkg_version: ${{ steps.latest.outputs.pkg_version }}
       pkg_source_version: ${{ steps.latest.outputs.pkg_source_version }}
@@ -152,7 +152,7 @@ jobs:
       - get_latest_meta_info
     if: ${{ needs.get_current_info.outputs.meta_pkg_source_version != needs.get_latest_meta_info.outputs.pkg_source_version }}
     name: Update meta
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -178,3 +178,17 @@ jobs:
           title: "chore: update ${{ needs.get_current_info.outputs.meta_pkg_name }} to ${{ needs.get_latest_meta_info.outputs.meta_version }}"
           body: |
             [Changelog](https://github.com/metacubex/mihomo/compare/${{ needs.get_current_info.outputs.meta_pkg_source_version }}...${{ needs.get_latest_meta_info.outputs.meta_version }})
+
+  delete:
+    name: Delete workflow runs
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+
+    steps:
+      - name: Delete workflow runs
+        uses: Mattraks/delete-workflow-runs@v2
+        with:
+          retain_days: 0
+          keep_minimum_runs: 0
