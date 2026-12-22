@@ -1,14 +1,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mihomo-meta
-PKG_VERSION:=1.19.35
+PKG_VERSION:=1.19.34
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/MetaCubeX/mihomo.git
-PKG_SOURCE_VERSION:=v1.19.35
-PKG_MIRROR_HASH:=09bcb460cd46d3bd21aba7b5bad6e420655d196696e36ff3c4b261ece2053df9
+PKG_SOURCE_VERSION:=v1.19.34
+PKG_MIRROR_HASH:=5ef52ba261e872e99658422165d0c0a9fbebcf3366c9544ac8da813933e3d245
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -17,7 +17,8 @@ PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
-PKG_BUILD_VERSION:=v1.19.35
+PKG_BUILD_VERSION:=v1.19.34
+
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_BUILD_TIME:=$(shell date -u -Iseconds)
 
@@ -37,24 +38,24 @@ define Package/mihomo-meta
   URL:=https://wiki.metacubex.one
   DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +ip-full +kmod-inet-diag +kmod-tun
   PROVIDES:=mihomo
-  CONFLICTS:=mihomo-alpha
   VARIANT:=meta
   DEFAULT_VARIANT:=1
   ALTERNATIVES:=\
-    300:/usr/bin/mihomo:/usr/libexec/mihomo
+    200:/usr/bin/mihomo:/usr/libexec/mihomo
 endef
 
 define Package/mihomo-meta/description
   A rule based proxy in Go.
 endef
 
-define Package/mihomo-meta/install
-	$(call GoPackage/Package/Install/Bin,$(1))
-endef
-
 define Build/Prepare
 	$(Build/Prepare/Default)
 	$(RM) -r $(PKG_BUILD_DIR)/rules/logic_test
+endef
+
+define Package/mihomo-meta/install
+	$(INSTALL_DIR) $(1)/usr/libexec
+	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/mihomo $(1)/usr/libexec/mihomo
 endef
 
 $(eval $(call GoBinPackage,mihomo-meta))
